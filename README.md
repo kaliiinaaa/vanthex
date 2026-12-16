@@ -1,38 +1,80 @@
->> VANTHEX
->  Digital Forensics & Cyber Incident Reconstruction
+# VANTHEX
 
-Follow the evidence. Reconstruct the incident.
+### Digital Forensics and Cyber Incident Reconstruction
 
-VANTHEX is a Python-based digital forensics project focused on investigating cyber incidents through system logs and digital evidence.
+**Follow the evidence. Reconstruct the incident.**
 
-The idea is to connect information from different sources, such as Linux authentication logs, Windows events, process activity, file changes, and network connections, to understand how an incident happened and what evidence supports the investigation.
+VANTHEX is a Python-based digital forensics tool that brings together security events from Linux and Windows systems to help investigate cyber incidents.
 
-Instead of looking at each security event separately, VANTHEX aims to bring related events together into timelines and relationship graphs that make investigations easier to understand.
+Security logs often tell different parts of the same story. A failed login, a privilege change, a process execution, a file modification, and an unusual network connection might be related, but finding those connections manually can be difficult.
 
->  Key Features
+VANTHEX takes these records, converts them into a common forensic event format, and organizes them into a chronological timeline. The goal is to make it easier to follow suspicious activity, understand how events are connected, and identify the evidence behind an investigation.
 
-- **Log Analysis:** Parse and normalize security logs into structured forensic events.
-- **Evidence Integrity:** Use SHA-256 hashing to identify changes to original log records.
-- **Event Tracking:** Generate deterministic IDs to identify repeated records.
-- **Timeline Reconstruction:** Organize related events chronologically.
-- **Relationship Analysis:** Connect users, processes, files, hosts, and network activity.
-- **Threat Mapping:** Associate relevant findings with MITRE ATT&CK techniques.
-- **Explainable Investigation:** Show the evidence and reasoning behind suspicious activity.
+## Main Features
 
->  Technologies
+- Linux authentication log parsing
+- Windows Sysmon event parsing
+- Standardized forensic event representation
+- SHA-256 evidence hashing and manifest verification
+- Deterministic event identification
+- Chronological timeline reconstruction
+- Event severity assessment
+- Suspicious time-gap detection
+- Relationship analysis between users, processes, files, and network activity
+- MITRE ATT&CK technique mapping
+- Evidence-based investigation reports
 
-| Technology | Purpose |
+## Development Milestones
+
+- [x] Step 1: Event schema, evidence integrity, Linux authentication parser and CLI
+- [x] Step 2: Timeline engine and Windows Sysmon parser
+- [ ] Step 3: Entity relationship graph using NetworkX
+- [ ] Step 4: Explainable detection rules and MITRE ATT&CK mapping
+- [ ] Step 5: FastAPI backend
+- [ ] Step 6: React investigation interface
+
+## Example Investigation
+
+The following example shows how VANTHEX brings Linux and Windows security events into one timeline.
+
+```text
+$ vanthex timeline \
+    --auth ../datasets/sample_logs/auth.log \
+    --sysmon ../datasets/sample_logs/sysmon.xml \
+    --host mixed
+
+timeline: 9 events, 0 gaps
+
+2026-01-15 03:12:45  high    auth.failure      root        203.0.113.45
+2026-01-15 03:12:47  high    auth.failure      root        203.0.113.45
+2026-01-15 03:13:01  medium  auth.login        admin       10.0.1.55
+2026-01-15 03:13:02  high    privilege.change  admin       -
+2026-01-15 03:14:15  medium  auth.login        deploy      10.0.1.55
+2026-01-15 03:15:00  medium  process.start     CORP\deploy -
+2026-01-15 03:15:10  medium  process.start     CORP\deploy -
+2026-01-15 03:15:30  high    file.modify       CORP\deploy -
+2026-01-15 03:16:00  medium  network.connect   CORP\deploy 198.51.100.7
+```
+
+The example combines authentication, privilege, process, file, and network events into a single chronological view.
+
+The events are illustrative and do not, by themselves, prove that an attack occurred.
+
+## Technologies
+
+| Technology | Use |
 |---|---|
-| Python | Core investigation engine |
+| Python | Core processing and investigation logic |
 | SHA-256 | Evidence integrity |
-| Pandas | Event processing |
-| NetworkX | Graph analysis |
+| Pandas | Event data processing |
+| NetworkX | Entity relationships and graph algorithms |
 | SQLite | Evidence storage |
-| FastAPI | Backend API |
-| React | User interface |
+| FastAPI | Backend development |
+| React | Investigation interface |
 | Pytest | Automated testing |
+| Git | Version control |
 
->  Project Structure
+## Project Structure
 
 ```text
 vanthex/
@@ -40,17 +82,23 @@ vanthex/
 │   ├── vanthex/
 │   │   ├── schema.py
 │   │   ├── evidence.py
+│   │   ├── timeline.py
 │   │   ├── cli.py
 │   │   └── parsers/
+│   │       ├── linux_auth.py
+│   │       └── sysmon.py
 │   ├── tests/
 │   └── pyproject.toml
 ├── datasets/
 │   └── sample_logs/
+│       ├── auth.log
+│       └── sysmon.xml
 ├── docs/
+│   └── event-schema.md
 └── README.md
 ```
 
->  Running VANTHEX
+## Installation
 
 ```bash
 git clone https://github.com/kaliiinaaa/vanthex.git
@@ -63,23 +111,46 @@ python -m pip install -e .
 python -m pytest -v
 ```
 
-Run the Linux authentication log parser:
+## Usage
+
+Parse Linux authentication logs:
 
 ```bash
-vanthex parse --input ../datasets/sample_logs/auth.log --host web01
+vanthex parse --source auth \
+    --input ../datasets/sample_logs/auth.log \
+    --host web01
 ```
 
->  What I'm Exploring
+Parse Windows Sysmon events:
 
-- Digital forensics and evidence handling
-- Linux and Windows security logs
-- Cryptography and data integrity
-- Data structures and graph algorithms
-- Cyberattack investigation and reconstruction
-- Explainable security analysis
-- Backend and full-stack development
+```bash
+vanthex parse --source sysmon \
+    --input ../datasets/sample_logs/sysmon.xml \
+    --host win01
+```
 
-VANTHEX uses synthetic attack scenarios and authorized laboratory data for investigation and testing.
+Build a combined timeline:
 
+```bash
+vanthex timeline \
+    --auth ../datasets/sample_logs/auth.log \
+    --sysmon ../datasets/sample_logs/sysmon.xml \
+    --host mixed
+```
 
-VANTHEX — Follow the evidence. Reconstruct the incident.**
+## Technical Notes
+
+- Original log records are retained with their SHA-256 hashes.
+- Event identifiers use `sha256(source + raw_line)[:16]` to produce consistent IDs for repeated input.
+- Evidence manifests provide a reference for checking whether records have changed.
+- Linux syslog timestamps do not include a year, so the parser currently assumes 2026.
+
+## Data and Testing
+
+VANTHEX uses synthetic attack scenarios and authorized laboratory logs. Its sample datasets are intended for controlled investigation and testing.
+
+---
+
+**VANTHEX**
+
+*Follow the evidence. Reconstruct the incident.*
