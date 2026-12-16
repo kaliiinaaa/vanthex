@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>1</EventID>
+      <TimeCreated SystemTime="2026-01-15 03:15:00.000"/>
+    </System>
+    <EventData>
+      <Data Name="Image">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
+      <Data Name="ProcessId">4400</Data>
+      <Data Name="ParentProcessId">1234</Data>
+      <Data Name="User">CORP\deploy</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>1</EventID>
+      <TimeCreated SystemTime="2026-01-15 03:15:10.000"/>
+    </System>
+    <EventData>
+      <Data Name="Image">C:\Windows\System32\cmd.exe</Data>
+      <Data Name="ProcessId">4404</Data>
+      <Data Name="ParentProcessId">4400</Data>
+      <Data Name="User">CORP\deploy</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>11</EventID>
+      <TimeCreated SystemTime="2026-01-15 03:15:30.000"/>
+    </System>
+    <EventData>
+      <Data Name="Image">C:\Windows\System32\cmd.exe</Data>
+      <Data Name="TargetFilename">C:\Users\Public\exfil.zip</Data>
+      <Data Name="User">CORP\deploy</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>3</EventID>
+      <TimeCreated SystemTime="2026-01-15 03:16:00.000"/>
+    </System>
+    <EventData>
+      <Data Name="Image">C:\Windows\System32\cmd.exe</Data>
+      <Data Name="ProcessId">4404</Data>
+      <Data Name="DestinationIp">198.51.100.7</Data>
+      <Data Name="DestinationPort">443</Data>
+      <Data Name="User">CORP\deploy</Data>
+    </EventData>
+  </Event>
+</Events>
