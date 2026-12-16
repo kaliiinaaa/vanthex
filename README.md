@@ -1,3 +1,5 @@
+
+![vanthex dashboard](docs/screenshot.png)
 # VANTHEX
 
 ### Digital Forensics and Cyber Incident Reconstruction
