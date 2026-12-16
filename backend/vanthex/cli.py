@@ -99,8 +99,20 @@ def cmd_detect(args):
         print(f"    reason: {d.explanation}")
         print(f"    matched events: {len(d.matched_events)}")
         for e in d.matched_events[:3]:
-            print(f"      - {e.timestamp:%Y-%m-%d %H:%M:%S} "
-                  f"{e.event_type.value} {e.user or '-'} {e.remote_ip or '-'}")
+            print(
+                f"      - {e.timestamp:%Y-%m-%d %H:%M:%S} "
+                f"{e.event_type.value} {e.user or '-'} {e.remote_ip or '-'}"
+            )
+
+
+def cmd_serve(args):
+    import uvicorn
+    uvicorn.run(
+        "vanthex.api:app",
+        host=args.host,
+        port=args.port,
+        reload=args.reload,
+    )
 
 
 def main():
@@ -133,6 +145,12 @@ def main():
     dp.add_argument("--sysmon")
     dp.add_argument("--host", default="unknown")
     dp.set_defaults(func=cmd_detect)
+
+    sv = sub.add_parser("serve", help="run the fastapi server")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--reload", action="store_true")
+    sv.set_defaults(func=cmd_serve)
 
     args = p.parse_args()
     args.func(args)
