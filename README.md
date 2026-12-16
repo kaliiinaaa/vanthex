@@ -28,9 +28,9 @@ VANTHEX takes these records, converts them into a common forensic event format, 
 
 - [x] Step 1: Event schema, evidence integrity, Linux authentication parser and CLI
 - [x] Step 2: Timeline engine and Windows Sysmon parser
-- [ ] Step 3: Entity relationship graph using NetworkX
-- [ ] Step 4: Explainable detection rules and MITRE ATT&CK mapping
-- [ ] Step 5: FastAPI backend
+- [x ] Step 3: Entity relationship graph using NetworkX
+- [x ] Step 4: Explainable detection rules and MITRE ATT&CK mapping
+- [x ] Step 5: FastAPI backend
 - [ ] Step 6: React investigation interface
 
 ## Example Investigation
