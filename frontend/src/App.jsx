@@ -10,16 +10,13 @@ export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
     getSampleCase()
       .then((d) => setData(d))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [reloadKey]);
+  }, []);
 
   if (loading) {
     return (
@@ -47,7 +44,6 @@ export default function App() {
   return (
     <div className="screen">
       <header className="topbar">
-        <div className="topbar-scan" />
         <div className="brand">
           <span className="brand-mark">V</span>
           <span className="brand-name">vanthex</span>
@@ -72,15 +68,35 @@ export default function App() {
               {Math.round(confidence * 100)}%
             </span>
           </div>
-          <button
-            className="status-pill"
-            onClick={() => setReloadKey((k) => k + 1)}
-            title="click to re-run investigation"
-          >
-            investigated
-          </button>
+          <div className="status-pill">investigated</div>
         </div>
       </header>
+
+      {/* full-width big stat bar */}
+      <div className="stat-bar">
+        <div className="stat-card">
+          <span className="stat-value">{data.graph_summary.node_count}</span>
+          <span className="stat-label">nodes</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{data.graph_summary.edge_count}</span>
+          <span className="stat-label">edges</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">
+            {data.graph_summary.attack_path_length}
+          </span>
+          <span className="stat-label">hops</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{data.event_count}</span>
+          <span className="stat-label">events</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{data.detections.length}</span>
+          <span className="stat-label">detections</span>
+        </div>
+      </div>
 
       <main className="grid">
         <section className="panel timeline-panel">
@@ -93,34 +109,38 @@ export default function App() {
           <Timeline timeline={data.timeline} />
         </section>
 
-        <section className="panel graph-panel">
-          <div className="panel-header">
-            <h2>relationship graph</h2>
-            <span className="panel-sub">
-              {data.graph_summary.node_count} nodes ·{" "}
-              {data.graph_summary.edge_count} edges
-            </span>
-          </div>
-          <GraphView graph={data.graph} />
-        </section>
+        <div className="right-col">
+          <section className="panel graph-panel">
+            <div className="panel-header">
+              <h2>relationship graph</h2>
+              <span className="panel-sub">
+                {data.graph_summary.node_count} nodes ·{" "}
+                {data.graph_summary.edge_count} edges
+              </span>
+            </div>
+            <GraphView graph={data.graph} />
+          </section>
 
-        <section className="panel detections-panel">
-          <div className="panel-header">
-            <h2>detections</h2>
-            <span className="panel-sub">
-              {data.detections.length} rules fired
-            </span>
-          </div>
-          <Detections detections={data.detections} />
-        </section>
+          <div className="bottom-row">
+            <section className="panel detections-panel">
+              <div className="panel-header">
+                <h2>detections</h2>
+                <span className="panel-sub">
+                  {data.detections.length} rules fired
+                </span>
+              </div>
+              <Detections detections={data.detections} />
+            </section>
 
-        <section className="panel summary-panel">
-          <div className="panel-header">
-            <h2>investigation summary</h2>
-            <span className="panel-sub">attack path · hubs</span>
+            <section className="panel summary-panel">
+              <div className="panel-header">
+                <h2>investigation summary</h2>
+                <span className="panel-sub">attack path · hubs</span>
+              </div>
+              <Summary summary={data.graph_summary} />
+            </section>
           </div>
-          <Summary summary={data.graph_summary} />
-        </section>
+        </div>
       </main>
     </div>
   );
