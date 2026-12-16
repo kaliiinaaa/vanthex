@@ -3,6 +3,16 @@ import argparse
 from .parsers.linux_auth import parse_file as parse_auth
 from .parsers.sysmon import parse_file as parse_sysmon
 from .timeline import build_timeline
+from .graph_engine import build_graph, summarize_graph, export_json
+
+
+def _load_events(args):
+    events = []
+    if getattr(args, "auth", None):
+        events += parse_auth(args.auth, host=args.host)
+    if getattr(args, "sysmon", None):
+        events += parse_sysmon(args.sysmon, host=args.host)
+    return events
 
 
 def cmd_parse(args):
@@ -26,11 +36,7 @@ def cmd_parse(args):
 
 
 def cmd_timeline(args):
-    events = []
-    if args.auth:
-        events += parse_auth(args.auth, host=args.host)
-    if args.sysmon:
-        events += parse_sysmon(args.sysmon, host=args.host)
+    events = _load_events(args)
     if not events:
         raise SystemExit("no events. pass --auth and/or --sysmon")
 
@@ -46,6 +52,32 @@ def cmd_timeline(args):
             f"{entry.severity:<6}  {e.event_type.value:<16}  "
             f"{user:<10}  {ip}{flag}"
         )
+
+
+def cmd_graph(args):
+    events = _load_events(args)
+    if not events:
+        raise SystemExit("no events. pass --auth and/or --sysmon")
+
+    g = build_graph(events)
+    summary = summarize_graph(g)
+
+    print(f"graph: {summary.node_count} nodes, {summary.edge_count} edges")
+    print("top hubs:")
+    for node, score in summary.hubs:
+        print(f"  {node}  centrality={score:.3f}")
+
+    if summary.attack_path:
+        print(f"likely attack path ({summary.attack_path_length} hops):")
+        for i, node in enumerate(summary.attack_path):
+            arrow = "  -> " if i > 0 else "  "
+            print(f"{arrow}{node}")
+    else:
+        print("likely attack path: not found")
+
+    if args.export:
+        export_json(g, args.export)
+        print(f"exported graph json to {args.export}")
 
 
 def main():
@@ -65,6 +97,13 @@ def main():
     tp.add_argument("--host", default="unknown")
     tp.add_argument("--gap", type=float, default=3600.0)
     tp.set_defaults(func=cmd_timeline)
+
+    gp = sub.add_parser("graph", help="build a relationship graph")
+    gp.add_argument("--auth")
+    gp.add_argument("--sysmon")
+    gp.add_argument("--host", default="unknown")
+    gp.add_argument("--export", help="write graph json to path")
+    gp.set_defaults(func=cmd_graph)
 
     args = p.parse_args()
     args.func(args)
