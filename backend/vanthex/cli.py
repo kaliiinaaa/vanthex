@@ -4,6 +4,7 @@ from .parsers.linux_auth import parse_file as parse_auth
 from .parsers.sysmon import parse_file as parse_sysmon
 from .timeline import build_timeline
 from .graph_engine import build_graph, summarize_graph, export_json
+from .detection import run_detection
 
 
 def _load_events(args):
@@ -80,6 +81,28 @@ def cmd_graph(args):
         print(f"exported graph json to {args.export}")
 
 
+def cmd_detect(args):
+    events = _load_events(args)
+    if not events:
+        raise SystemExit("no events. pass --auth and/or --sysmon")
+
+    results = run_detection(events)
+    if not results:
+        print("no detections")
+        return
+
+    print(f"detections: {len(results)}")
+    for d in results:
+        print(f"  [{d.rule_id}] {d.name}")
+        print(f"    mitre: {d.mitre}")
+        print(f"    confidence: {d.confidence:.2f}")
+        print(f"    reason: {d.explanation}")
+        print(f"    matched events: {len(d.matched_events)}")
+        for e in d.matched_events[:3]:
+            print(f"      - {e.timestamp:%Y-%m-%d %H:%M:%S} "
+                  f"{e.event_type.value} {e.user or '-'} {e.remote_ip or '-'}")
+
+
 def main():
     p = argparse.ArgumentParser(prog="vanthex")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -104,6 +127,12 @@ def main():
     gp.add_argument("--host", default="unknown")
     gp.add_argument("--export", help="write graph json to path")
     gp.set_defaults(func=cmd_graph)
+
+    dp = sub.add_parser("detect", help="run explainable detections")
+    dp.add_argument("--auth")
+    dp.add_argument("--sysmon")
+    dp.add_argument("--host", default="unknown")
+    dp.set_defaults(func=cmd_detect)
 
     args = p.parse_args()
     args.func(args)
