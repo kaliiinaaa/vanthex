@@ -1,22 +1,3 @@
-import { useEffect, useState } from "react";
-
-function CountUp({ value }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    let raf;
-    const start = performance.now();
-    const duration = 700;
-    const tick = (now) => {
-      const p = Math.min((now - start) / duration, 1);
-      setN(Math.round(value * p));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  return <>{n}</>;
-}
-
 export default function Summary({ summary }) {
   const path = summary?.attack_path || [];
   const hubs = summary?.hubs || [];
@@ -35,7 +16,12 @@ export default function Summary({ summary }) {
             ))}
           </div>
         ) : (
-          <div className="empty">no path found</div>
+          <div className="empty">
+            no directed path from external IP to sensitive file was found in
+            this case. the graph contains these nodes, but no recorded event
+            edge links them. see top hubs below for the most connected
+            entities.
+          </div>
         )}
       </div>
 
@@ -53,20 +39,31 @@ export default function Summary({ summary }) {
         </div>
       </div>
 
+      <div className="summary-block">
+        <div className="summary-title">confidence score</div>
+        <div style={{ fontSize: 11, color: "#8da2b8", lineHeight: 1.4 }}>
+          each detection rule has a fixed confidence weight (e.g. sensitive
+          file modification 0.80, brute force 0.75, sudo elevation 0.70).
+          the dashboard shows the highest weight among matched rules. this is
+          a severity indicator, not a statistical probability.
+        </div>
+      </div>
+
       <div className="summary-stats">
         <div className="stat">
-          <span className="stat-value"><CountUp value={summary.node_count} /></span>
+          <span className="stat-value">{summary.node_count}</span>
           <span className="stat-label">nodes</span>
         </div>
         <div className="stat">
-          <span className="stat-value"><CountUp value={summary.edge_count} /></span>
+          <span className="stat-value">{summary.edge_count}</span>
           <span className="stat-label">edges</span>
         </div>
         <div className="stat">
-          <span className="stat-value"><CountUp value={summary.attack_path_length} /></span>
+          <span className="stat-value">{summary.attack_path_length}</span>
           <span className="stat-label">hops</span>
         </div>
       </div>
     </div>
   );
 }
+

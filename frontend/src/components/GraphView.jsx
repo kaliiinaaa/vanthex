@@ -9,6 +9,14 @@ const KIND_COLOR = {
   ip: "#fb7185",
 };
 
+const KIND_ORDER = {
+  ip: 0,
+  host: 1,
+  user: 2,
+  process: 3,
+  file: 4,
+};
+
 export default function GraphView({ graph }) {
   const ref = useRef(null);
   const cyRef = useRef(null);
@@ -88,7 +96,7 @@ export default function GraphView({ graph }) {
               "target-arrow-color": "#2a3f55",
               "target-arrow-shape": "triangle",
               "curve-style": "bezier",
-              opacity: 0.6,
+              opacity: 0.55,
             },
           },
           {
@@ -104,11 +112,38 @@ export default function GraphView({ graph }) {
         layout: {
           name: "cose",
           animate: true,
-          animationDuration: 400,
-          padding: 12,
-          idealEdgeLength: 60,
+          animationDuration: 450,
+          padding: 20,
+          idealEdgeLength: 90,
+          nodeRepulsion: 9000,
+          gravity: 80,
         },
       });
+
+      // organize nodes by kind into columns
+      const kindBuckets = {};
+      cy.nodes().forEach((n) => {
+        const k = n.data("kind") || "other";
+        if (!kindBuckets[k]) kindBuckets[k] = [];
+        kindBuckets[k].push(n);
+      });
+
+      const sortedKinds = Object.keys(kindBuckets).sort(
+        (a, b) => (KIND_ORDER[a] ?? 99) - (KIND_ORDER[b] ?? 99)
+      );
+
+      const colWidth = 200;
+      sortedKinds.forEach((k, colIndex) => {
+        const nodes = kindBuckets[k];
+        nodes.forEach((n, i) => {
+          n.position({
+            x: colIndex * colWidth,
+            y: i * 70,
+          });
+        });
+      });
+
+      cy.fit(undefined, 30);
 
       cy.on("mouseover", "node", (evt) => {
         const node = evt.target;
@@ -152,20 +187,55 @@ export default function GraphView({ graph }) {
     };
   }, [graph]);
 
-  if (err) return <div style={{ color: "#fb7185", padding: 8 }}>graph error: {err}</div>;
+  if (err)
+    return (
+      <div style={{ color: "#fb7185", padding: 8 }}>graph error: {err}</div>
+    );
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", minHeight: 220 }}>
-      <div ref={ref} className="graph-canvas" style={{ width: "100%", height: "100%" }} />
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        minHeight: 220,
+      }}
+    >
+      <div
+        ref={ref}
+        className="graph-canvas"
+        style={{ width: "100%", height: "100%" }}
+      />
 
-      <div style={{ position: "absolute", top: 8, right: 8, display: "flex", gap: 4 }}>
-        <button onClick={() => cyRef.current && cyRef.current.zoom(cyRef.current.zoom() * 1.2)} style={btn}>
+      <div
+        style={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          display: "flex",
+          gap: 4,
+        }}
+      >
+        <button
+          onClick={() =>
+            cyRef.current && cyRef.current.zoom(cyRef.current.zoom() * 1.2)
+          }
+          style={btn}
+        >
           +
         </button>
-        <button onClick={() => cyRef.current && cyRef.current.zoom(cyRef.current.zoom() / 1.2)} style={btn}>
+        <button
+          onClick={() =>
+            cyRef.current && cyRef.current.zoom(cyRef.current.zoom() / 1.2)
+          }
+          style={btn}
+        >
           −
         </button>
-        <button onClick={() => cyRef.current && cyRef.current.fit(null, 20)} style={btn}>
+        <button
+          onClick={() => cyRef.current && cyRef.current.fit(undefined, 30)}
+          style={btn}
+        >
           fit
         </button>
       </div>
@@ -185,8 +255,18 @@ export default function GraphView({ graph }) {
         }}
       >
         {Object.entries(KIND_COLOR).map(([kind, color]) => (
-          <span key={kind} style={{ display: "flex", alignItems: "center", gap: 3 }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: color }} />
+          <span
+            key={kind}
+            style={{ display: "flex", alignItems: "center", gap: 3 }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: color,
+              }}
+            />
             {kind}
           </span>
         ))}
@@ -207,9 +287,15 @@ export default function GraphView({ graph }) {
             maxWidth: 260,
           }}
         >
-          <div style={{ fontWeight: 700, marginBottom: 4 }}>{selected.label}</div>
-          <div style={{ color: "#64748b", fontSize: 10 }}>kind: {selected.kind}</div>
-          <div style={{ color: "#64748b", fontSize: 10 }}>degree: {selected.degree}</div>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>
+            {selected.label}
+          </div>
+          <div style={{ color: "#64748b", fontSize: 10 }}>
+            kind: {selected.kind}
+          </div>
+          <div style={{ color: "#64748b", fontSize: 10 }}>
+            degree: {selected.degree}
+          </div>
           {selected.neighbors.length > 0 && (
             <div style={{ color: "#94a3b8", fontSize: 10, marginTop: 4 }}>
               neighbors: {selected.neighbors.slice(0, 4).join(", ")}

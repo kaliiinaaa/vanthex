@@ -40,6 +40,8 @@ def build_graph(events: Iterable[ForensicEvent]) -> nx.MultiDiGraph:
                            timestamp=ev.timestamp.isoformat())
             g.add_edge(proc_node, host_node, event_type=ev.event_type.value,
                        event_id=ev.event_id, timestamp=ev.timestamp.isoformat())
+            g.add_edge(host_node, proc_node, event_type="runs",
+                       event_id=ev.event_id, timestamp=ev.timestamp.isoformat())
 
         if ev.file_path:
             file_node = _node_id("file", ev.file_path)

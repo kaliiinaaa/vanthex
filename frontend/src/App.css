@@ -271,3 +271,23 @@ body {
 .empty { color: var(--muted); font-size: 11px; padding: 6px; }
 .loading, .error, .hint { padding: 30px; text-align: center; color: var(--muted); }
 .error { color: var(--magenta); }
+/* fix detection panel clipping */
+.detections {
+  padding-right: 4px;
+  padding-bottom: 16px;
+}
+
+.detections-panel {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.det-card {
+  margin-bottom: 2px;
+}
+
+/* hide the old duplicate stat cards inside summary */
+.summary-stats {
+  display: none;
+}
