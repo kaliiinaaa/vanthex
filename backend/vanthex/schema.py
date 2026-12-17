@@ -67,3 +67,4 @@ class ForensicEvent:
             "mitre_technique": self.mitre_technique,
             "tags": self.tags,
         }
+# trigger rescan
