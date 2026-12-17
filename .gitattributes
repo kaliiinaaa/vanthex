@@ -1,3 +1,8 @@
-*.css linguist-vendored
-*.js linguist-vendored
-*.jsx linguist-vendored
+* linguist-vendored=false
+*.css linguist-detectable=false
+*.js linguist-detectable=false
+*.jsx linguist-detectable=false
+*.html linguist-detectable=false
+*.json linguist-detectable=false
+*.png binary
+*.gif binary
